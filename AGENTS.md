@@ -16,6 +16,8 @@ Record each externally perceptible breaking change immediately in an [upgrade gu
 
 **Application launch.** Only `dsh` profiles launch supported Node apps; package bins, demos, and public SDK argv escapes are forbidden ([rule](docs/architecture.md#application-launch)).
 
+**Multi-surface sync.** Put product behavior in shared `packages/` / `bundle/` (e.g. `dsh-base`) so Web, Desktop, headless, SDK, ACP, and Python inherit it—never fix only one app shell. When a surface needs its own code, update every affected surface in the same change (GUI → Web+Desktop; loop/session → both SDKs). Do not leave sibling profiles or apps stale.
+
 ## Repository layout
 
 ```

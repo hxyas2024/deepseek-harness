@@ -1,0 +1,20 @@
+---
+description: Harness 源码变更必须同步 Web、桌面端等各交付面，禁止只改一端
+alwaysApply: true
+---
+
+# 多端同步（Multi-surface sync）
+
+修改 DeepSeek Harness 源码时，**不要只改 Web 或只改 Desktop**。产品行为应落在共享层，让各交付面一起生效。
+
+## 必须遵守
+
+1. **共享优先**：会话、工具、模型、智能体循环、能力接缝等改动写在 `packages/`（及共享组合包如 `dsh-base`），由 `web` / `desktop` / `headless` / `sdk` / `acp` 等 profile 共同消费。
+2. **同变更对齐**：若改动需要壳层代码，在**同一次改动**里更新所有受影响面：
+   - GUI 可见 → 至少 **Web**（`packages/client`、`packages/host`、`apps/web`）与 **Desktop**（`apps/desktop`、`apps/desktop-host`）
+   - 循环／会话契约 → 同时更新 **TypeScript SDK** 与 **Python SDK** 期望输出
+   - 组合默认能力 → 检查相关 `packages/bundle/*`，避免只改某一个 profile 组合包却留下其它档案过时
+3. **禁止单端补丁**：不要在仅 `apps/web` 或仅 `apps/desktop` 里复制一份「业务修复」而让另一端行为分叉；壳层只保留真正平台特有的逻辑（窗口、托盘、签名、原生对话框等）。
+4. **完成前自检**：列出本次改动影响的 profile／应用，确认没有遗漏的一端；声称完成前按受影响面做对应检查（Web／Desktop 启动或相关测试／快照）。
+
+权威短规约见根目录 `AGENTS.md` 中的 **Multi-surface sync**；中文说明见 `custom_docs/AGENTS.md`。
